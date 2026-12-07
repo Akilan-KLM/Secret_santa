@@ -48,3 +48,4 @@ next-env.d.ts
 .claude/skills/
 .claude/settings.local.json
 
+.vercel
