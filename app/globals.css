@@ -1,0 +1,175 @@
+@import "tailwindcss";
+
+/* ── KLM Secret Santa · red & white Christmas theme ───────────────────────── */
+:root {
+  --santa-red: #c8102e;
+  --santa-red-deep: #8e0b1f;
+  --santa-red-ink: #5c0614;
+  --santa-cream: #fff8f3;
+  --santa-snow: #ffffff;
+  --santa-blush: #fde8e8;
+  --santa-gold: #d9a441;
+  --santa-pine: #1f6b45;
+  --ink: #2a1215;
+  --ink-soft: #6b4a4e;
+  --line: #f1d3d6;
+}
+
+@theme inline {
+  --color-santa: var(--santa-red);
+  --color-santa-deep: var(--santa-red-deep);
+  --color-santa-ink: var(--santa-red-ink);
+  --color-cream: var(--santa-cream);
+  --color-snow: var(--santa-snow);
+  --color-blush: var(--santa-blush);
+  --color-gold: var(--santa-gold);
+  --color-pine: var(--santa-pine);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-line: var(--line);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
+  --font-festive: var(--font-festive);
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  background-color: var(--santa-cream);
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(200, 16, 46, 0.07), transparent 40%),
+    radial-gradient(circle at 90% 0%, rgba(200, 16, 46, 0.06), transparent 35%);
+  color: var(--ink);
+  font-family: var(--font-body), system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* candy-cane stripe (header rule, card tops) */
+.candy-stripe {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--santa-red) 0 12px,
+    #ffffff 12px 24px
+  );
+}
+
+/* the main surface */
+.card {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9) inset,
+    0 10px 30px -18px rgba(142, 11, 31, 0.35);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  padding: 0.75rem 1.4rem;
+  font-weight: 600;
+  min-height: 44px;
+  transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+.btn:active {
+  transform: translateY(1px) scale(0.99);
+}
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.btn-primary {
+  background: var(--santa-red);
+  color: #fff;
+  box-shadow: 0 8px 18px -10px rgba(200, 16, 46, 0.9);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--santa-red-deep);
+}
+.btn-ghost {
+  background: #fff;
+  color: var(--santa-red-deep);
+  border: 1.5px solid var(--line);
+}
+.btn-ghost:hover:not(:disabled) {
+  border-color: var(--santa-red);
+}
+
+.field {
+  width: 100%;
+  border-radius: 0.9rem;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  padding: 0.7rem 0.9rem;
+  min-height: 44px;
+  font-size: 16px; /* no iOS zoom */
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.field:focus {
+  border-color: var(--santa-red);
+  box-shadow: 0 0 0 4px rgba(200, 16, 46, 0.12);
+}
+.label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  margin-bottom: 0.35rem;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 999px;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border: 1.5px solid var(--line);
+  background: #fff;
+}
+.chip[data-on="true"] {
+  background: var(--santa-red);
+  border-color: var(--santa-red);
+  color: #fff;
+}
+
+/* ── snowfall ────────────────────────────────────────────────────────────── */
+.snow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+.snow i {
+  position: absolute;
+  top: -12px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 0 4px rgba(200, 16, 46, 0.25);
+  animation: snowfall linear infinite;
+  opacity: 0.9;
+}
+@keyframes snowfall {
+  to {
+    transform: translate3d(var(--drift, 20px), 110vh, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .snow {
+    display: none;
+  }
+}
+
+.giftee-blur {
+  filter: blur(14px);
+  user-select: none;
+}

@@ -1,0 +1,41 @@
+import { describe, expect, it } from "vitest";
+import { linkSchema, pinProblem, storeOf } from "@/lib/validators";
+import { giftIdeasFor } from "@/lib/gift-ideas";
+
+describe("storeOf", () => {
+  it.each([
+    ["https://www.amazon.in/dp/B0", "amazon"],
+    ["https://amzn.in/d/abc", "amazon"],
+    ["https://www.flipkart.com/p/itm", "flipkart"],
+    ["https://fkrt.it/abc", "flipkart"],
+    ["https://myntra.com/x", "other"],
+    ["", null],
+  ])("%s → %s", (url, store) => expect(storeOf(url)).toBe(store));
+});
+
+describe("linkSchema", () => {
+  it("accepts https and empty, rejects others", () => {
+    expect(linkSchema.safeParse("https://amzn.in/x").success).toBe(true);
+    expect(linkSchema.safeParse("").success).toBe(true);
+    expect(linkSchema.safeParse("http://amzn.in/x").success).toBe(false);
+    expect(linkSchema.safeParse("javascript:alert(1)").success).toBe(false);
+  });
+});
+
+describe("pinProblem", () => {
+  it("rejects short, repeated and common PINs", () => {
+    expect(pinProblem("1234567")).toBeTruthy();
+    expect(pinProblem("aaaaaaaa")).toBeTruthy();
+    expect(pinProblem("12345678")).toBeTruthy();
+    expect(pinProblem("christmas2026")).toBeTruthy();
+    expect(pinProblem("Jingle-Bells-42")).toBeNull();
+  });
+});
+
+describe("giftIdeasFor", () => {
+  it("stays within budget and puts matching interests first", () => {
+    const ideas = giftIdeasFor(["Plants"], 500);
+    expect(ideas.every((g) => g.approx <= 500)).toBe(true);
+    expect(ideas[0].interests).toContain("Plants");
+  });
+});
