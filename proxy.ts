@@ -7,7 +7,7 @@ const isPublic = createRouteMatcher([
   "/join/(.*)",
   "/sign-in(.*)",
   "/sign-up(.*)",
-  "/api/join/(.*)",
+  "/api/join/(.*)", // GET is public; the claim (POST) checks auth itself
   "/api/santa-thread",
 ]);
 

@@ -16,21 +16,42 @@ export async function api<T = unknown>(url: string, init?: RequestInit & { json?
   return data as T;
 }
 
-export type Me = {
-  game: {
+export type MeUser = { hasKeys: boolean; publicKey: string | null };
+
+export type RoomListItem = {
+  id: string;
+  title: string;
+  revealDate: string;
+  status: "open" | "drawn";
+  budgetMin: number | null;
+  budgetMax: number;
+  currency: string;
+  isOwner: boolean;
+  myName: string | null;
+  total: number;
+  joined: number;
+};
+
+export type RoomInfo = {
+  room: {
+    id: string;
     title: string;
     budgetMin: number | null;
     budgetMax: number;
     currency: string;
     budgetNote: string | null;
-    exchangeDate: string | null;
+    revealDate: string;
     status: "open" | "drawn";
     drawnAt: string | null;
-    participantCount: number;
+    total: number;
+    joined: number;
+    today: string;
+    inviteToken: string | null;
   };
-  isAdmin: boolean;
-  participant: null | {
-    id: string;
+  isOwner: boolean;
+  autoDrawProblem: string | null;
+  me: {
+    participantId: string;
     name: string;
     hasKeys: boolean;
     publicKey: string | null;

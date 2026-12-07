@@ -47,8 +47,8 @@ export type Giftee = {
  * with the mailbox key inside it. Downloads EVERY item and photo so the server
  * can't tell which person's wishlist this device actually opened.
  */
-export async function loadGiftee(privateKey: CryptoKey): Promise<Giftee> {
-  const all = await api<Everyone>("/api/everyone");
+export async function loadGiftee(roomId: string, privateKey: CryptoKey): Promise<Giftee> {
+  const all = await api<Everyone>(`/api/rooms/${roomId}/everyone`);
   const result = await openJson<SealedResult>(all.sealedResult, privateKey);
   const mailboxKey = await importPrivateKey(fromB64(result.mailboxPrivateKey));
 

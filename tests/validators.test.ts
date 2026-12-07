@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { linkSchema, pinProblem, storeOf } from "@/lib/validators";
+import { checkPeople, linkSchema, pinProblem, storeOf } from "@/lib/validators";
 import { giftIdeasFor } from "@/lib/gift-ideas";
 
 describe("storeOf", () => {
@@ -37,5 +37,32 @@ describe("giftIdeasFor", () => {
     const ideas = giftIdeasFor(["Plants"], 500);
     expect(ideas.every((g) => g.approx <= 500)).toBe(true);
     expect(ideas[0].interests).toContain("Plants");
+  });
+});
+
+describe("checkPeople", () => {
+  it("keeps names with and without emails, lower-cases emails, ignores empty rows", () => {
+    const { people, errors } = checkPeople([
+      { name: "Akilan", email: "Akilan@Example.com " },
+      { name: "Ishwar", email: "" },
+      { name: "", email: "" },
+    ]);
+    expect(errors).toEqual([]);
+    expect(people).toEqual([
+      { name: "Akilan", email: "akilan@example.com" },
+      { name: "Ishwar", email: null },
+    ]);
+  });
+
+  it("flags bad emails, missing names and duplicates", () => {
+    const { people, errors } = checkPeople([
+      { name: "Bad", email: "not-an-email" },
+      { name: "", email: "x@x.com" },
+      { name: "A", email: "a@x.com" },
+      { name: "a", email: "" },
+      { name: "B", email: "A@x.com" },
+    ]);
+    expect(people).toEqual([{ name: "A", email: "a@x.com" }]);
+    expect(errors).toHaveLength(4);
   });
 });

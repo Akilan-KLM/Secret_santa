@@ -22,9 +22,9 @@ export async function resizePhoto(file: File): Promise<Uint8Array> {
 }
 
 /** Encrypt with the item key and upload. Returns {path, iv}. */
-export async function uploadEncryptedPhoto(itemKey: Uint8Array, plain: Uint8Array) {
+export async function uploadEncryptedPhoto(roomId: string, itemKey: Uint8Array, plain: Uint8Array) {
   const { iv, ct } = await aesEncrypt(itemKey, plain);
-  const res = await fetch("/api/blob", {
+  const res = await fetch(`/api/blob?room=${encodeURIComponent(roomId)}`, {
     method: "POST",
     headers: { "Content-Type": "application/octet-stream" },
     body: new Blob([ct as BlobPart]),

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Show } from "@clerk/nextjs";
-import { Dashboard } from "@/components/Dashboard";
+import { Home as Dashboard } from "@/components/Home";
 
 export default function Home() {
   return (
@@ -17,17 +17,18 @@ export default function Home() {
               KLM Secret Santa
             </h1>
             <p className="mx-auto mt-4 max-w-md text-ink-soft">
-              Make a wishlist, get a secret giftee, and spread some Christmas cheer around the office. Nobody, not even
-              the admin, can see who your Santa is.
+              Create a room for your group, share the invite link, make wishlists, and once names are drawn everyone gets a
+              secret giftee. Nobody — not even the room creator — can see who your Santa is.
             </p>
             <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-              <Link href="/sign-in" className="btn btn-primary w-full sm:w-auto">
-                I&apos;ve already joined — sign in
+              <Link href="/sign-up" className="btn btn-primary w-full sm:w-auto">
+                Get started
+              </Link>
+              <Link href="/sign-in" className="btn btn-ghost w-full sm:w-auto">
+                Sign in
               </Link>
             </div>
-            <p className="mt-6 text-sm text-ink-soft">
-              New here? Open the invite link the admin shared in the WhatsApp group.
-            </p>
+            <p className="mt-6 text-sm text-ink-soft">Got an invite link? Just open it — it takes you to the right room.</p>
           </div>
           <ul className="grid gap-px border-t border-line bg-line text-left sm:grid-cols-3">
             {[

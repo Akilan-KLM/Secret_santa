@@ -36,12 +36,12 @@ async function decryptAll(msgs: StoredMessage[], key: CryptoKey, via: "giftee" |
 }
 
 // ------------------------------------------------------------------ giftee side (signed in)
-export async function loadMyThread(personalKey: CryptoKey) {
-  const { messages } = await api<{ messages: StoredMessage[] }>("/api/messages");
+export async function loadMyThread(roomId: string, personalKey: CryptoKey) {
+  const { messages } = await api<{ messages: StoredMessage[] }>(`/api/rooms/${roomId}/messages`);
   return decryptAll(messages, personalKey, "giftee");
 }
-export async function replyToSanta(text: string, myPublicKey: string, myMailboxPublicKey: string) {
-  await api("/api/messages", { method: "POST", json: await encrypt(text, myPublicKey, myMailboxPublicKey) });
+export async function replyToSanta(roomId: string, text: string, myPublicKey: string, myMailboxPublicKey: string) {
+  await api(`/api/rooms/${roomId}/messages`, { method: "POST", json: await encrypt(text, myPublicKey, myMailboxPublicKey) });
 }
 
 // ------------------------------------------------------------------ santa side (anonymous, NO cookies)

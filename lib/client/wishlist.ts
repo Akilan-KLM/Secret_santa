@@ -24,20 +24,20 @@ export type MyItem = {
   photoUrl: string | null;
 };
 
-export type Owner = { publicKey: string; mailboxPublicKey: string; mailboxVersion: number };
+export type Owner = { roomId: string; publicKey: string; mailboxPublicKey: string; mailboxVersion: number };
 
 export const EMPTY_PROFILE: Profile = profileSchema.parse({});
 
 /** Load + decrypt my wishlist. Re-wraps items for a new mailbox after a redraw. */
 export async function loadMyWishlist(privateKey: CryptoKey, owner: Owner) {
-  const { items, profile } = await api<{ items: StoredItem[]; profile: StoredProfile | null }>("/api/me/wishlist");
+  const { items, profile } = await api<{ items: StoredItem[]; profile: StoredProfile | null }>(`/api/rooms/${owner.roomId}/wishlist`);
 
   const mine: MyItem[] = [];
   for (const it of items) {
     const itemKey = await open(it.key_for_owner, privateKey);
     const data = wishlistItemSchema.parse(await decryptRecord(it, itemKey));
     if (it.mailbox_version !== owner.mailboxVersion) {
-      await api(`/api/me/wishlist/${it.id}`, {
+      await api(`/api/rooms/${owner.roomId}/wishlist/${it.id}`, {
         method: "PUT",
         json: {
           ...pick(it),
@@ -81,7 +81,7 @@ export async function saveItem(owner: Owner, data: WishlistItem, existing: MyIte
     image_path = null;
     image_iv = null;
   } else if (photo) {
-    const up = await uploadEncryptedPhoto(rec.itemKey, await resizePhoto(photo));
+    const up = await uploadEncryptedPhoto(owner.roomId, rec.itemKey, await resizePhoto(photo));
     image_path = up.path;
     image_iv = up.iv;
   }
@@ -94,12 +94,12 @@ export async function saveItem(owner: Owner, data: WishlistItem, existing: MyIte
     image_path,
     image_iv,
   };
-  if (existing) await api(`/api/me/wishlist/${existing.id}`, { method: "PUT", json: body });
-  else await api("/api/me/wishlist", { method: "POST", json: body });
+  if (existing) await api(`/api/rooms/${owner.roomId}/wishlist/${existing.id}`, { method: "PUT", json: body });
+  else await api(`/api/rooms/${owner.roomId}/wishlist`, { method: "POST", json: body });
 }
 
-export async function deleteItem(id: string) {
-  await api(`/api/me/wishlist/${id}`, { method: "DELETE" });
+export async function deleteItem(roomId: string, id: string) {
+  await api(`/api/rooms/${roomId}/wishlist/${id}`, { method: "DELETE" });
 }
 
 export async function saveProfile(profile: Profile, owner: Owner) {
@@ -107,7 +107,7 @@ export async function saveProfile(profile: Profile, owner: Owner) {
   const rec = await encryptRecord(clean, owner.publicKey, owner.mailboxPublicKey);
   const hasContent =
     clean.surpriseMe || clean.interests.length > 0 || !!clean.tshirtSize || !!clean.favColour || !!clean.dislikes || !!clean.allergies;
-  await api("/api/me/wishlist", {
+  await api(`/api/rooms/${owner.roomId}/wishlist`, {
     method: "PUT",
     json: {
       ciphertext: rec.ciphertext,

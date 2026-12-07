@@ -1,7 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { db } from "@/lib/server/supabase";
-import { getGame, handle, HttpError } from "@/lib/server/auth";
+import { handle, HttpError } from "@/lib/server/auth";
 import { addMessage, encryptedMessageSchema, listThread } from "@/lib/server/messages";
 
 /**
@@ -23,20 +23,25 @@ const body = z.discriminatedUnion("action", [
 ]);
 
 async function verify(receiverId: string, token: string) {
-  const { data } = await db().from("participants").select("santa_token_hash").eq("id", receiverId).maybeSingle();
-  const expected = data?.santa_token_hash;
+  const { data } = await db()
+    .from("participants")
+    .select("santa_token_hash, rooms(status)")
+    .eq("id", receiverId)
+    .maybeSingle();
+  const row = data as unknown as { santa_token_hash: string | null; rooms: { status: string } | null } | null;
+  const expected = row?.santa_token_hash;
   const actual = createHash("sha256").update(token).digest("hex");
-  if (!expected || expected.length !== actual.length || !timingSafeEqual(Buffer.from(expected), Buffer.from(actual))) {
-    throw new HttpError(403, "This conversation isn't available. If names were redrawn, reload the page.");
-  }
+  const ok =
+    row?.rooms?.status === "drawn" &&
+    !!expected &&
+    expected.length === actual.length &&
+    timingSafeEqual(Buffer.from(expected), Buffer.from(actual));
+  if (!ok) throw new HttpError(403, "This conversation isn't available. If names were redrawn, reload the page.");
 }
 
 export const POST = handle(async (req: Request) => {
   const input = body.parse(await req.json());
-  const game = await getGame();
-  if (game.status !== "drawn") throw new HttpError(409, "Names haven't been drawn yet.");
   await verify(input.receiverId, input.token);
-
   if (input.action === "list") {
     return Response.json({ messages: await listThread(input.receiverId) }, { headers: { "Cache-Control": "no-store" } });
   }

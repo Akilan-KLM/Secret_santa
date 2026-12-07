@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useKeys } from "@/components/KeyProvider";
 import { RecoveryCodeCard } from "@/components/RecoveryCodeCard";
@@ -11,7 +11,17 @@ import { useMe } from "@/lib/client/useMe";
 import { pinProblem } from "@/lib/validators";
 
 export default function SetupPinPage() {
+  return (
+    <Suspense fallback={<Spinner />}>
+      <SetupPin />
+    </Suspense>
+  );
+}
+
+function SetupPin() {
   const router = useRouter();
+  const rawNext = useSearchParams().get("next") ?? "/";
+  const next = rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : "/";
   const { me, error: meError } = useMe();
   const { setPrivateKey } = useKeys();
   const [pin, setPin] = useState("");
@@ -23,28 +33,23 @@ export default function SetupPinPage() {
 
   if (meError) return <Notice tone="error">{meError}</Notice>;
   if (!me) return <Spinner />;
-  if (!me.participant) {
-    return <Notice tone="error">Open the invite link from WhatsApp and pick your name first.</Notice>;
-  }
-  if (recovery) return <RecoveryCodeCard code={recovery} onDone={() => router.replace("/wishlist")} />;
+  if (recovery) return <RecoveryCodeCard code={recovery} onDone={() => router.replace(next)} />;
 
-  const already = me.participant.hasKeys;
-  if (already && !freshStart) {
+  if (me.hasKeys && !freshStart) {
     return (
       <div className="card mx-auto max-w-md space-y-4 p-6 text-center">
         <p className="text-4xl">✅</p>
         <p className="font-display text-2xl font-extrabold text-santa-ink">Your PIN is already set</p>
-        <Link href="/wishlist" className="btn btn-primary w-full">
-          Go to my wishlist
+        <p className="text-sm text-ink-soft">One PIN works for all your rooms.</p>
+        <Link href={next} className="btn btn-primary w-full">
+          Continue
         </Link>
         <Link href="/recover" className="btn btn-ghost w-full">
           Forgot PIN? Use recovery code
         </Link>
-        {me.game.status === "open" && (
-          <button className="text-sm font-semibold text-santa underline" onClick={() => setFreshStart(true)}>
-            Lost both? Start fresh (deletes your wishlist)
-          </button>
-        )}
+        <button className="text-sm font-semibold text-santa underline" onClick={() => setFreshStart(true)}>
+          Lost both? Start fresh (deletes your wishlists in rooms that haven&apos;t drawn yet)
+        </button>
       </div>
     );
   }

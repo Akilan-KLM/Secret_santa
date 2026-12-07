@@ -78,15 +78,60 @@ export function pinProblem(pin: string): string | null {
   return null;
 }
 
-export const gameSettingsSchema = z
+const roomFields = {
+  title: z.string().trim().min(1, "Give your room a name").max(80),
+  budgetMin: z.number().int().min(0).nullable(),
+  budgetMax: z.number().int().min(1).max(1_000_000),
+  budgetNote: z.string().trim().max(200).nullable(),
+  revealDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Pick a reveal date"),
+};
+const budgetOk = (v: { budgetMin: number | null; budgetMax: number }) => v.budgetMin === null || v.budgetMin <= v.budgetMax;
+
+export const roomSettingsSchema = z.object(roomFields).refine(budgetOk, "Minimum can't be above maximum");
+
+export const nameSchema = z.string().trim().min(1).max(60);
+export const emailSchema = z.string().trim().toLowerCase().pipe(z.email("That email doesn't look right").max(254));
+/** A person in a room. The email is optional: with one, only that email can join as this name. */
+export const personSchema = z.object({ name: nameSchema, email: emailSchema.nullable().default(null) });
+export type Person = z.infer<typeof personSchema>;
+
+export const roomCreateSchema = z
   .object({
-    title: z.string().trim().min(1).max(80),
-    budgetMin: z.number().int().min(0).nullable(),
-    budgetMax: z.number().int().min(1).max(1_000_000),
-    budgetNote: z.string().trim().max(200).nullable(),
-    exchangeDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
+    ...roomFields,
+    myName: nameSchema,
+    names: z.array(personSchema).min(2, "Add at least 2 other people").max(200),
   })
-  .refine((v) => v.budgetMin === null || v.budgetMin <= v.budgetMax, "Minimum can't be above maximum");
+  .refine(budgetOk, "Minimum can't be above maximum");
+export type RoomCreate = z.infer<typeof roomCreateSchema>;
+
+export type PersonRow = { name: string; email: string };
+
+/**
+ * Check the "Name" + "Email (optional)" rows from the form. Empty rows are ignored.
+ * Returns the valid people and one readable error per bad row (duplicates included).
+ */
+export function checkPeople(rows: PersonRow[]): { people: Person[]; errors: string[] } {
+  const people: Person[] = [];
+  const errors: string[] = [];
+  const names = new Set<string>();
+  const emails = new Set<string>();
+  rows.forEach((row, i) => {
+    const name = row.name.trim();
+    const rawEmail = row.email.trim();
+    if (!name && !rawEmail) return;
+    const where = `Row ${i + 1}`;
+    if (!name) return void errors.push(`${where}: add a name`);
+    const parsed = personSchema.safeParse({ name, email: rawEmail || null });
+    if (!parsed.success) return void errors.push(`${where}: ${parsed.error.issues[0]?.message ?? "invalid"}`);
+    const p = parsed.data;
+    if (names.has(p.name.toLowerCase())) return void errors.push(`${where}: "${p.name}" is listed twice`);
+    if (p.email && emails.has(p.email)) return void errors.push(`${where}: ${p.email} is listed twice`);
+    names.add(p.name.toLowerCase());
+    if (p.email) emails.add(p.email);
+    people.push(p);
+  });
+  return { people, errors };
+}
 
 export function formatMoney(n: number, currency = "INR") {
   return new Intl.NumberFormat("en-IN", { style: "currency", currency, maximumFractionDigits: 0 }).format(n);
@@ -95,14 +140,4 @@ export function budgetLabel(min: number | null, max: number, currency = "INR") {
   return min !== null && min > 0 && min !== max
     ? `${formatMoney(min, currency)} – ${formatMoney(max, currency)}`
     : formatMoney(max, currency);
-}
-
-export function maskEmail(e: string | null) {
-  if (!e) return null;
-  const [u, d] = e.split("@");
-  return `${u.slice(0, 2)}***@${d}`;
-}
-export function maskPhone(p: string | null) {
-  if (!p) return null;
-  return `${p.slice(0, 3)} ••••• ${p.slice(-5)}`;
 }
